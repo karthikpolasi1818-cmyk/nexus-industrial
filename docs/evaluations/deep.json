@@ -1,0 +1,27 @@
+{
+  "dataset": "cmapss",
+  "device": "cpu",
+  "window": 20,
+  "scope": "Group-disjoint experimental models, not deployed.",
+  "lstm": {
+    "mae": 28.606464385986328,
+    "rmse": 40.12973650490525,
+    "r2": 0.597989559173584,
+    "nasa_score": 3638507.5
+  },
+  "gru": {
+    "mae": 28.461172103881836,
+    "rmse": 40.10527071667529,
+    "r2": 0.5984796285629272,
+    "nasa_score": 4291272.0
+  },
+  "lstm_forecast": {
+    "mae_native_units": 0.23833286566532194,
+    "naive_mae_native_units": 0.3311160276792518
+  },
+  "autoencoder": {
+    "threshold": 0.1994141936302185,
+    "early_holdout_flag_rate": 0.021176470588235293,
+    "note": "Early-life proxy only; no labeled anomaly recall."
+  }
+}

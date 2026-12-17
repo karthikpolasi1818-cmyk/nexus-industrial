@@ -1,0 +1,93 @@
+{
+  "title": "NEXUS Industrial \u2014 API",
+  "uid": "nexus-api",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "5s",
+  "panels": [
+    {
+      "type": "timeseries",
+      "id": 1,
+      "title": "Requests/sec",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "nexus-prom"
+      },
+      "targets": [
+        {
+          "expr": "rate(nexus_http_requests_total[1m])",
+          "refId": "A"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "type": "timeseries",
+      "id": 2,
+      "title": "Errors/sec",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "nexus-prom"
+      },
+      "targets": [
+        {
+          "expr": "rate(nexus_http_errors_total[1m])",
+          "refId": "A"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 0,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "type": "timeseries",
+      "id": 3,
+      "title": "Events/sec",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "nexus-prom"
+      },
+      "targets": [
+        {
+          "expr": "rate(nexus_ingested_total[1m])",
+          "refId": "A"
+        }
+      ],
+      "gridPos": {
+        "x": 0,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      }
+    },
+    {
+      "type": "timeseries",
+      "id": 4,
+      "title": "Mean inference seconds",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "nexus-prom"
+      },
+      "targets": [
+        {
+          "expr": "rate(nexus_prediction_seconds_total[1m])/clamp_min(rate(nexus_ingested_total[1m]),0.000001)",
+          "refId": "A"
+        }
+      ],
+      "gridPos": {
+        "x": 12,
+        "y": 8,
+        "w": 12,
+        "h": 8
+      }
+    }
+  ]
+}

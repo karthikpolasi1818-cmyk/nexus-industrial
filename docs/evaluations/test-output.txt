@@ -1,0 +1,7 @@
+test_api (test_core.TestCore.test_api) ... ok
+test_leakage (test_core.TestCore.test_leakage) ... ok
+
+----------------------------------------------------------------------
+Ran 2 tests in 0.807s
+
+OK

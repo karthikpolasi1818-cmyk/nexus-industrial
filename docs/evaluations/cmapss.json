@@ -1,0 +1,152 @@
+{
+  "dataset": "cmapss",
+  "version": "20261217T113431377467Z",
+  "training_data_sha256": "3d0edd810c94b5be76fb5367563926108c4e649a17a5aad7e2141f1fab62ad40",
+  "seed": 42,
+  "horizon_cycles": 30,
+  "train_units": 65,
+  "validation_units": 18,
+  "holdout_units": 17,
+  "validation_rul": {
+    "ridge": {
+      "mae": 23.793470550546957,
+      "rmse": 30.346224388420186,
+      "r2": 0.7935716863682261,
+      "nasa_score": 185799.84604590066
+    },
+    "hist_gradient_boosting": {
+      "mae": 27.646654912732725,
+      "rmse": 36.67961075990867,
+      "r2": 0.6984152536974525,
+      "nasa_score": 3862040.610467477
+    },
+    "xgboost": {
+      "mae": 28.076812744140625,
+      "rmse": 36.23456534285926,
+      "r2": 0.7056893110275269,
+      "nasa_score": 1172459.378858096
+    },
+    "constant_baseline": {
+      "mae": 56.24824723154428,
+      "rmse": 66.79377579084078,
+      "r2": -7.351038571967727e-05,
+      "nasa_score": 35737948.14452377
+    }
+  },
+  "validation_failure": {
+    "logistic": {
+      "precision": 0.928030303030303,
+      "recall": 0.8781362007168458,
+      "f1": 0.9023941068139963,
+      "pr_auc": 0.9695895912153472,
+      "roc_auc": 0.9934235493857984,
+      "brier": 0.021250199935155596,
+      "confusion_matrix": [
+        [
+          3192,
+          38
+        ],
+        [
+          68,
+          490
+        ]
+      ],
+      "false_alarm_rate": 0.011764705882352941
+    },
+    "random_forest": {
+      "precision": 0.8829174664107485,
+      "recall": 0.8243727598566308,
+      "f1": 0.8526413345690455,
+      "pr_auc": 0.9455075110216288,
+      "roc_auc": 0.9885806784513466,
+      "brier": 0.02966670356918304,
+      "confusion_matrix": [
+        [
+          3169,
+          61
+        ],
+        [
+          98,
+          460
+        ]
+      ],
+      "false_alarm_rate": 0.01888544891640867
+    },
+    "hist_gradient_boosting": {
+      "precision": 0.9229287090558767,
+      "recall": 0.8584229390681004,
+      "f1": 0.8895078922934077,
+      "pr_auc": 0.9675187312232159,
+      "roc_auc": 0.9938346815806118,
+      "brier": 0.023490753581612664,
+      "confusion_matrix": [
+        [
+          3190,
+          40
+        ],
+        [
+          79,
+          479
+        ]
+      ],
+      "false_alarm_rate": 0.01238390092879257
+    },
+    "xgboost": {
+      "precision": 0.8752399232245681,
+      "recall": 0.8172043010752689,
+      "f1": 0.845227062094532,
+      "pr_auc": 0.9401428821578025,
+      "roc_auc": 0.9876504987960095,
+      "brier": 0.03237780781470757,
+      "confusion_matrix": [
+        [
+          3165,
+          65
+        ],
+        [
+          102,
+          456
+        ]
+      ],
+      "false_alarm_rate": 0.020123839009287926
+    }
+  },
+  "selected_rul": "ridge",
+  "selected_failure": "logistic",
+  "holdout_rul": {
+    "mae": 30.319992791871222,
+    "rmse": 40.33317984461284,
+    "r2": 0.6481118696210926,
+    "nasa_score": 3883889.906233528
+  },
+  "holdout_failure": {
+    "precision": 0.8449197860962567,
+    "recall": 0.8994307400379506,
+    "f1": 0.8713235294117647,
+    "pr_auc": 0.9554466470808054,
+    "roc_auc": 0.9900298456228009,
+    "brier": 0.029360951558772337,
+    "confusion_matrix": [
+      [
+        2898,
+        87
+      ],
+      [
+        53,
+        474
+      ]
+    ],
+    "false_alarm_rate": 0.02914572864321608
+  },
+  "holdout_interval_coverage": 0.8405466970387244,
+  "empirical_interval_halfwidth": 50.175627263629224,
+  "interval_note": "Validation residual band; not a guarantee. Correlated windows.",
+  "anomaly_note": "Isolation Forest fit on early training cycles; no ground-truth anomaly labels.",
+  "train_seconds": 12.41,
+  "official_test_last_cycles": {
+    "mae": 26.16051470889914,
+    "rmse": 31.277834479444092,
+    "r2": 0.4334818739507015,
+    "nasa_score": 6820.532667563737
+  }
+}

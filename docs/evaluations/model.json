@@ -1,0 +1,121 @@
+{
+  "dataset": "demo",
+  "version": "20261217T111117209196Z",
+  "training_data_sha256": "9baf5c65cbbe9949c3e441aaeff48f6d52a00c83632603369155c84fdcfac1ee",
+  "seed": 42,
+  "horizon_cycles": 30,
+  "train_units": 39,
+  "validation_units": 10,
+  "holdout_units": 11,
+  "validation_rul": {
+    "ridge": {
+      "mae": 16.111034144889654,
+      "rmse": 20.23321859932601,
+      "r2": 0.7744318517103979,
+      "nasa_score": 7832.045117072357
+    },
+    "hist_gradient_boosting": {
+      "mae": 10.067550732831533,
+      "rmse": 15.794357635697775,
+      "r2": 0.8625477788054262,
+      "nasa_score": 5332.653501842997
+    },
+    "constant_baseline": {
+      "mae": 35.62088076515353,
+      "rmse": 42.602469437536485,
+      "r2": -4.0006365233491437e-05,
+      "nasa_score": 173844.33542826923
+    }
+  },
+  "validation_failure": {
+    "logistic": {
+      "precision": 0.9318885448916409,
+      "recall": 0.9709677419354839,
+      "f1": 0.9510268562401264,
+      "pr_auc": 0.9943653001200646,
+      "roc_auc": 0.9981135828664257,
+      "brier": 0.017519934511351122,
+      "confusion_matrix": [
+        [
+          951,
+          22
+        ],
+        [
+          9,
+          301
+        ]
+      ],
+      "false_alarm_rate": 0.022610483042137718
+    },
+    "random_forest": {
+      "precision": 0.9545454545454546,
+      "recall": 0.9483870967741935,
+      "f1": 0.9514563106796117,
+      "pr_auc": 0.9918999633660197,
+      "roc_auc": 0.9971289327984617,
+      "brier": 0.018302926425301166,
+      "confusion_matrix": [
+        [
+          959,
+          14
+        ],
+        [
+          16,
+          294
+        ]
+      ],
+      "false_alarm_rate": 0.014388489208633094
+    },
+    "hist_gradient_boosting": {
+      "precision": 0.9707792207792207,
+      "recall": 0.964516129032258,
+      "f1": 0.9676375404530745,
+      "pr_auc": 0.9954441964941682,
+      "roc_auc": 0.9985379438384776,
+      "brier": 0.01325077242425487,
+      "confusion_matrix": [
+        [
+          964,
+          9
+        ],
+        [
+          11,
+          299
+        ]
+      ],
+      "false_alarm_rate": 0.009249743062692703
+    }
+  },
+  "selected_rul": "hist_gradient_boosting",
+  "selected_failure": "hist_gradient_boosting",
+  "holdout_rul": {
+    "mae": 6.811096306466094,
+    "rmse": 10.603105408614688,
+    "r2": 0.9318164055646179,
+    "nasa_score": 2542.6375948332775
+  },
+  "holdout_failure": {
+    "precision": 0.9819819819819819,
+    "recall": 0.9589442815249267,
+    "f1": 0.9703264094955489,
+    "pr_auc": 0.9984665005006736,
+    "roc_auc": 0.9995142880271998,
+    "brier": 0.008035448654274132,
+    "confusion_matrix": [
+      [
+        1117,
+        6
+      ],
+      [
+        14,
+        327
+      ]
+    ],
+    "false_alarm_rate": 0.005342831700801425
+  },
+  "holdout_interval_coverage": 0.9733606557377049,
+  "empirical_interval_halfwidth": 29.338253351401022,
+  "interval_note": "Validation residual band; not a guarantee. Correlated windows.",
+  "anomaly_note": "Isolation Forest fit on early training cycles; no ground-truth anomaly labels.",
+  "train_seconds": 3.59
+}

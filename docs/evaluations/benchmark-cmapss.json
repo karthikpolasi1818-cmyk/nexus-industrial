@@ -1,0 +1,10 @@
+{
+  "benchmark": "Serial C-MAPSS telemetry ingestion",
+  "requests": 30,
+  "successful": 30,
+  "rejected": 0,
+  "elapsed_seconds": 12.887,
+  "events_per_second": 2.328,
+  "average_latency_ms": 429.21,
+  "p95_latency_ms": 783.75
+}
