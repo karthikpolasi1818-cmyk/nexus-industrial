@@ -1,211 +1,298 @@
-# NEXUS INDUSTRIAL — Predictive Maintenance & Digital Twin AI
+# NEXUS INDUSTRIAL
 
-Complete source-code release for a local portfolio demonstration, with optional infrastructure and experiments. All commands below run from the unzipped nexus-industrial directory unless otherwise stated.
+### Intelligent Predictive Maintenance & Digital Twin Platform
 
-## Windows installation (PowerShell)
-Install Python 3.12 (include the Python launcher), Node.js 22 LTS, Git, VS Code. Docker Desktop with WSL2 is optional. Check:
-```powershell
-py -3.12 --version
-node --version
-npm.cmd --version
-git --version
-docker version
-```
-Extract the ZIP into C:\Users\DELL\Projects. Run:
-```powershell
-cd C:\Users\DELL\Projects\nexus-industrial
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts\setup.ps1
-```
-This creates .venv and a private .env, installs pinned dependencies, trains the demo models, runs integration tests, installs the frontend with package-lock.json, and checks its TypeScript. Keep the generated passwords private. If a port is occupied, stop the process using it or change both service and frontend API URL consistently.
+**Predict failures. Prevent downtime. Optimize industrial operations.**
 
-### Terminal 1 — backend
-```powershell
-cd C:\Users\DELL\Projects\nexus-industrial
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts\run-api.ps1
-```
-Open http://localhost:8000/docs and check http://localhost:8000/ready.
+![Python](https://img.shields.io/badge/Python-3.12-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688?style=for-the-badge&logo=fastapi&logoColor=white)
+![Next.js](https://img.shields.io/badge/Next.js-Frontend-000000?style=for-the-badge&logo=nextdotjs)
+![PyTorch](https://img.shields.io/badge/PyTorch-Deep_Learning-EE4C2C?style=for-the-badge&logo=pytorch&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Deployment-2496ED?style=for-the-badge&logo=docker&logoColor=white)
+![Kafka](https://img.shields.io/badge/Apache_Kafka-Streaming-231F20?style=for-the-badge&logo=apachekafka)
+![MLflow](https://img.shields.io/badge/MLflow-MLOps-0194E2?style=for-the-badge)
+![Grafana](https://img.shields.io/badge/Grafana-Observability-F46800?style=for-the-badge&logo=grafana)
 
-### Terminal 2 — frontend
-```powershell
-cd C:\Users\DELL\Projects\nexus-industrial
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts\run-ui.ps1
-```
-Open http://localhost:3000, choose admin or viewer, and use your matching password:
-```powershell
-Get-Content .env | Select-String "NEXUS_(ADMIN|VIEWER)_PASSWORD="
-```
+---
 
-### Terminal 3 — stream live demo
-```powershell
-cd C:\Users\DELL\Projects\nexus-industrial
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts\run-demo.ps1
-```
-The simulator transmits 5 independent seeded synthetic engine trajectories. Every dashboard metric is derived from persisted data. Source and model domain are clearly labeled. Ctrl+C stops a process. Restart the simulator to generate new IDs.
+## Overview
 
-## Real NASA FD001 dataset training and replay
-Stop API and simulator first. The source dataset is simulated turbofan data, not real-life telemetry. Folder data/cmapss will be populated by the download.
-```powershell
-cd C:\Users\DELL\Projects\nexus-industrial
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts\switch-to-cmapss.ps1
-```
-This downloads official archive files, installs XGBoost, trains and compares candidates, writes artifacts/cmapss.joblib and artifacts/cmapss.json, and changes .env to use a separate C-MAPSS database/artifact. The original demo files are preserved.
-In terminal 1 restart API:
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts\run-api.ps1
-```
-Then terminal 3:
-```powershell
-.\.venv\Scripts\python.exe -m nexus.simulator --dataset cmapss --units 5 --cycles 100 --delay 0.2
-```
-Evaluate results in docs/evaluations and artifacts/cmapss.json. To return to demo, stop API and replace just NEXUS_DB and NEXUS_ARTIFACT in .env with data/nexus.sqlite and artifacts/model.joblib; restart.
+NEXUS INDUSTRIAL is an end-to-end AI systems engineering platform designed to monitor industrial equipment, estimate remaining useful life, identify abnormal operating conditions and support predictive maintenance decisions.
 
-## Optional AI/ML experiments
-```powershell
-$py = ".\.venv\Scripts\python.exe"
-& $py -m nexus.data ai4i
-& $py -m nexus.ai4i
-& $py -m pip install torch==2.7.1 --index-url https://download.pytorch.org/whl/cpu
-& $py -m nexus.deep --dataset cmapss --epochs 8
-& $py -m pip install shap==0.47.2
-& $py -m nexus.explain
-& $py -m pip install mlflow==2.22.0
-& $py -m mlflow ui --host 127.0.0.1 --port 5000
-```
-Run training again in a different terminal with MLflow installed to produce tracking runs (UI http://localhost:5000).
-Deep models are experimental; inspect artifacts/deep.json, and compare without claiming that an undeployed checkpoint is the serving model. SHAP report is separate from dashboard perturbation-based attributions.
-Train and review candidate against current champion with same source/seed:
-```powershell
-& $py -m nexus.train --dataset cmapss --artifact artifacts/candidate.joblib
-& $py -m nexus.promote artifacts/candidate.joblib
-# Approve only after reviewing evaluation output. Stop the API beforehand.
-& $py -m nexus.promote artifacts/candidate.joblib --approve
-# Restart API; to roll back, substitute the saved backup filename and use --rollback --approve.
-```
+The platform combines machine learning, deep learning, time-series analytics, industrial IoT streaming, an interactive 3D digital twin, MLOps and system observability within a unified architecture.
 
-## Test and benchmark
-Run tests against the demo artifact even if your primary .env uses C-MAPSS:
-```powershell
-.\.venv\Scripts\python.exe -m unittest discover -s tests -v
-powershell -NoProfile -ExecutionPolicy Bypass -File scripts\api-smoke.ps1
-cd frontend
-npm.cmd run typecheck
-npm.cmd run build
-cd ..
-```
-For a running demo API:
-```powershell
-.\.venv\Scripts\python.exe -m scripts.benchmark --units 5 --cycles 10
-```
-The printed p50/p95 and events/sec are measurements, not guaranteed engineering targets. The benchmark ingests synthetic rows into your demo database.
+Built around the NASA C-MAPSS turbofan degradation dataset, NEXUS INDUSTRIAL demonstrates how industrial sensor telemetry can be transformed into actionable maintenance intelligence.
 
-## CSV ingestion
-Use header: equipment_id,cycle,observed_at,source,setting_1,setting_2,setting_3,sensor_1 through sensor_21 (all sensor columns required). observed_at must be ISO8601 with timezone, source must match model domain, cycle increasing.
-```powershell
-.\.venv\Scripts\python.exe -m scripts.import_csv data\your-telemetry.csv
-```
+---
 
-## Docker deployment (optional)
-Run scripts/setup.ps1 first to produce .env and train the artifact. Stop host API/UI to free ports.
-```powershell
-docker compose config
-docker compose build
-# For an XGBoost-containing artifact, build this alternative API image:
-# docker compose build --build-arg INSTALL_XGBOOST=1 api
-docker compose up -d
-docker compose ps
-docker compose logs -f api
-```
-Then start the simulator on the host exactly as above.
-```powershell
-docker compose down
-```
-Do not use down -v unless you intend to delete Docker volumes.
+## Measured Model Performance
 
-### Streaming: MQTT → Kafka → API (local development)
-```powershell
-docker compose --profile stream up -d
-.\.venv\Scripts\python.exe -m pip install -r requirements-stream.txt
-```
-Separate terminals at the project root:
-```powershell
-.\.venv\Scripts\python.exe -m nexus.stream gateway
-```
-```powershell
-.\.venv\Scripts\python.exe -m nexus.stream consumer
-```
-```powershell
-.\.venv\Scripts\python.exe -m nexus.simulator --dataset demo --units 3 --cycles 40 --delay 0.5 --mqtt
-```
-If the active model is C-MAPSS, switch --dataset to cmapss. Inspect Kafka logs and DLQ with:
-```powershell
-docker compose logs kafka mqtt
-docker compose exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list
-docker compose exec kafka /opt/kafka/bin/kafka-console-consumer.sh --bootstrap-server localhost:9092 --topic nexus.deadletter --from-beginning --timeout-ms 10000
+The following results were obtained from held-out NASA C-MAPSS equipment trajectories.
+
+| Evaluation Metric | Result |
+|---|---:|
+| Failure Prediction PR-AUC | 0.9554 |
+| ROC-AUC | 0.9900 |
+| F1 Score | 87.13% |
+| Precision | 84.49% |
+| Recall | 89.94% |
+| False Alarm Rate | 2.91% |
+| RUL Holdout MAE | 30.32 cycles |
+| Official Test RUL MAE | 26.16 cycles |
+
+**Selected models:** Ridge Regression for remaining useful life estimation and Logistic Regression for failure prediction.
+
+Model selection is based on measured performance, not model complexity.
+
+Deep learning experiments also compare LSTM, GRU and Autoencoder architectures.
+
+Detailed evaluation reports are available in [docs/evaluations](docs/evaluations).
+
+---
+
+## Core Capabilities
+
+| Module | Functionality |
+|---|---|
+| Industrial Command Center | Equipment condition and fleet monitoring |
+| Predictive Maintenance | Short-horizon failure probability estimation |
+| RUL Analytics | Remaining useful life prediction |
+| Anomaly Detection | Isolation Forest and autoencoder experiments |
+| Digital Twin | Interactive conceptual 3D turbofan visualization |
+| Live Telemetry | Authenticated sensor ingestion and WebSocket updates |
+| Maintenance Planner | Human-approved maintenance proposals |
+| Explainable AI | Sensor contribution analysis and SHAP experiments |
+| Model Evaluation | Champion-challenger comparison |
+| Industrial AI Copilot | Read-only, evidence-grounded equipment assistance |
+| Reports | Downloadable operational analytics |
+| Drift Monitoring | Cycle-matched sensor distribution analysis |
+
+---
+
+## System Architecture
+
+```mermaid
+flowchart TD
+    A[NASA C-MAPSS Sensor Replay] --> B{Ingestion Transport}
+
+    B --> C[REST API]
+    B --> D[MQTT Broker]
+
+    D --> E[Apache Kafka]
+    E --> F[Kafka Consumer]
+    F --> C
+
+    C --> G[Validation and Feature Engineering]
+    G --> H[AI Prediction Engine]
+
+    H --> I[RUL Estimation]
+    H --> J[Failure Classification]
+    H --> K[Anomaly Detection]
+
+    I --> L[Operational Database]
+    J --> L
+    K --> L
+
+    L --> M[Maintenance Intelligence]
+    L --> N[Digital Twin]
+
+    M --> O[FastAPI and WebSockets]
+    N --> O
+
+    O --> P[Next.js Industrial Dashboard]
+
+    L -. Analytics Mirror .-> Q[TimescaleDB]
+
+    O --> R[Prometheus]
+    R --> S[Grafana]
+
+    T[Model Training Pipeline] --> U[MLflow]
+    U --> V[Evaluation and Promotion Gate]
+    V --> H
 ```
 
-### Monitoring
-```powershell
-docker compose --profile monitor up -d
-```
-Prometheus: http://localhost:9090; Grafana: http://localhost:3001 (admin and local admin password). Optional profiles need validation on your local Docker installation.
-### Optional TimescaleDB analytics warehouse
-```powershell
-docker compose --profile warehouse up -d
-.\.venv\Scripts\python.exe -m pip install -r requirements-timescale.txt
-.\.venv\Scripts\python.exe -m nexus.timescale
-docker compose exec timescale psql -U nexus -d nexus -c "SELECT COUNT(*) FROM sensor_samples;"
-```
-SQLite remains the transactional operational store. The analytics mirror duplicates records idempotently; it does not replace operational persistence.
+---
 
-## Ollama
-Install Ollama separately if desired; run:
-```powershell
-ollama pull llama3.2:3b
-ollama list
-```
-Copilot view supports optional local model intent routing. It never executes external commands or fabricates measurements; evidence is assembled by allowlisted read-only tools.
+## Engineering Highlights
 
-## Backup / restore
-```powershell
-.\.venv\Scripts\python.exe -m scripts.backup data\backup.sqlite
-```
-Stop backend before restoring, choose the active filename shown in .env, save the existing DB and its WAL/SHM files in a separate backup directory, then copy the verified backup to that filename. Do not restore a demo DB with C-MAPSS model.
-```powershell
-docker compose exec -T timescale pg_dump -U nexus -d nexus --file=/tmp/nexus.sql
-docker compose cp timescale:/tmp/nexus.sql data/timescale-backup.sql
-```
+- Equipment-group-disjoint model evaluation.
+- Causal time-series feature engineering.
+- Independent RUL regression and failure classification.
+- Model-versioned prediction artifacts.
+- Idempotent telemetry ingestion.
+- JWT authentication and role-based permissions.
+- Real-time telemetry and historical analytics.
+- Human-controlled maintenance approval.
+- Model promotion and rollback safeguards.
+- Prometheus-compatible system metrics.
+- Reproducible training and automated tests.
 
-## WSL2 Ubuntu alternative
+---
+
+## Technology Stack
+
+| Layer | Technologies |
+|---|---|
+| Programming | Python, TypeScript, SQL |
+| Machine Learning | Scikit-learn, XGBoost, NumPy, Pandas |
+| Deep Learning | PyTorch, LSTM, GRU, Autoencoder |
+| Backend | FastAPI, Uvicorn, Pydantic, WebSockets |
+| Frontend | Next.js, React, TypeScript |
+| 3D Visualization | Three.js |
+| Databases | SQLite, PostgreSQL, TimescaleDB |
+| Event Streaming | MQTT, Mosquitto, Apache Kafka |
+| Explainable AI | SHAP, feature perturbation |
+| MLOps | MLflow, champion-challenger evaluation |
+| Observability | Prometheus, Grafana |
+| Infrastructure | Docker, Docker Compose |
+| Testing | Python unittest, FastAPI TestClient |
+| CI/CD | GitHub Actions |
+
+---
+
+## Data Sources
+
+### NASA C-MAPSS
+
+Simulated turbofan engine degradation trajectories used for remaining useful life estimation, time-series analysis and failure prediction.
+
+[Official NASA dataset](https://data.nasa.gov/dataset/cmapss-jet-engine-simulated-data)
+
+### AI4I 2020
+
+A separate synthetic predictive maintenance dataset used for experimental manufacturing failure-mode classification.
+
+[UCI Machine Learning Repository](https://archive.ics.uci.edu/dataset/601/ai4i)
+
+The two datasets are evaluated separately to avoid invalid comparisons or mixing incompatible equipment domains.
+
+---
+
+## Getting Started
+
+### Prerequisites
+
+- Python 3.12
+- Node.js 20 or 22
+- Git
+- Docker Desktop for optional infrastructure
+
+### Clone the repository
+
 ```bash
-cd /mnt/c/Users/DELL/Projects/nexus-industrial
-bash scripts/setup.sh
-.venv/bin/python -m uvicorn nexus.api:app --host 127.0.0.1 --port 8000
-# In terminal 2:
-cd frontend && npm run dev -- --hostname 127.0.0.1
-# In terminal 3, from project root:
-.venv/bin/python -m nexus.simulator --dataset demo --units 5 --cycles 100
+git clone https://github.com/karthikpolasi1818-cmyk/nexus-industrial.git
+cd nexus-industrial
 ```
-Use a separate extraction/virtual environment for WSL vs Windows; do not reuse a Windows venv from WSL.
 
-## GitHub
+### Windows setup
+
 ```powershell
-git init
-git add .
-git status
-git commit -m "Build NEXUS Industrial predictive maintenance platform"
-git branch -M main
-# Create an empty private/public repository and substitute its URL.
-git remote add origin https://github.com/karthikpolasi1818-cmyk/nexus-industrial.git
-git push -u origin main
+powershell -ExecutionPolicy Bypass -File scripts\setup.ps1
 ```
-Never commit .env, datasets, .venv, artifacts, or node_modules. The .gitignore excludes them. Keep measured JSON reports in docs/evaluations. Run dependency audits before exposing anything publicly.
 
-## Documentation
-- docs/ARCHITECTURE.md: data flow, ER, training, security and sequence diagrams.
-- docs/DATASETS.md: official sources, license, feature/label documentation.
-- docs/PLAN.md: 20-day execution plan.
-- docs/STATE.md: scope and limitations.
-- docs/evaluations/: observed evaluation reports and verification logs.
-- Complete source is in nexus/, frontend/, scripts/, infra/, tests/, and .github/workflows/.
+### Run the application
 
-This is a local research/portfolio system, not a validated industrial safety controller.
+Backend:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\run-api.ps1
+```
+
+Frontend:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\run-ui.ps1
+```
+
+Demo telemetry:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\run-demo.ps1
+```
+
+For NASA C-MAPSS training, Docker deployment and optional infrastructure, follow the [complete installation guide](docs/LOCAL_SETUP.md).
+
+---
+
+## Application Services
+
+| Service | Local Address |
+|---|---|
+| Industrial Dashboard | http://localhost:3000 |
+| FastAPI | http://localhost:8000 |
+| Swagger Documentation | http://localhost:8000/docs |
+| MLflow | http://localhost:5000 |
+| Prometheus | http://localhost:9090 |
+| Grafana | http://localhost:3001 |
+
+Optional services require their respective Docker profiles or local processes.
+
+---
+
+## Project Structure
+
+```text
+nexus-industrial/
+├── nexus/              # AI models, inference and backend
+├── frontend/           # Next.js industrial dashboard
+├── scripts/            # Automation and execution scripts
+├── infra/              # Streaming and monitoring configuration
+├── tests/              # Automated tests
+├── docs/               # Architecture and evaluation reports
+├── data/               # Local datasets and operational database
+├── artifacts/          # Local trained-model artifacts
+├── .github/workflows/  # CI/CD workflows
+├── compose.yaml
+└── README.md
+```
+
+---
+
+## Verification and Testing
+
+```powershell
+python -m unittest discover -s tests -v
+```
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\api-smoke.ps1
+```
+
+```powershell
+python -m scripts.benchmark_cmapss
+```
+
+The core local application has been verified through model-training runs, API integration tests, telemetry ingestion, dashboard visualization and Prometheus metric collection.
+
+Optional infrastructure and experimental models should be validated independently before deployment.
+
+---
+
+## Intended Applications
+
+The architecture demonstrates predictive maintenance concepts relevant to:
+
+- Aerospace engine monitoring
+- Manufacturing equipment analytics
+- Power generation systems
+- Automotive production
+- Industrial asset reliability
+- Smart factory operations
+
+Real-world deployment requires equipment-specific data, calibrated sensors, validated models, security hardening and independent safety systems.
+
+NEXUS INDUSTRIAL is an engineering research and portfolio demonstration, not a certified industrial control system.
+
+---
+
+## Developer
+
+**Karthik Polasi**
+
+AI Systems Engineering | Machine Learning | MLOps | Backend Engineering
+
+[GitHub Profile](https://github.com/karthikpolasi1818-cmyk)
+
+---
+
+**NEXUS INDUSTRIAL — Building intelligent systems for the future of industrial reliability.**
